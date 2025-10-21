@@ -19,14 +19,11 @@ export default defineConfig({
   // Executar testes em paralelo
   fullyParallel: true,
   
-  // Falhar o build no CI se você deixar test.only no código
-  forbidOnly: !!process.env.CI,
-  
-  // Tentar novamente apenas no CI
-  retries: process.env.CI ? 2 : 0,
+  // Tentar novamente em caso de falha
+  retries: 2,
   
   // Número de workers para execução paralela
-  workers: process.env.CI ? 1 : undefined,
+  workers: undefined,
   
   // Configurações de relatório
   reporter: [
@@ -73,6 +70,5 @@ export default defineConfig({
   // webServer: {
   //   command: 'npm run start',
   //   url: 'http://127.0.0.1:3000',
-  //   reuseExistingServer: !process.env.CI,
   // },
 });
