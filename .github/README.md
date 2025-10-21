@@ -112,7 +112,6 @@ npm run test:report
 Os relatórios são salvos em:
 - **HTML**: `playwright-report/index.html`
 - **JSON**: `test-results/results.json`
-- **JUnit**: `test-results/results.xml`
 
 ## 🎭 Cenários de Teste Implementados
 
