@@ -15,31 +15,24 @@ Implementar testes automatizados E2E para validar as funcionalidades principais 
 - **TypeScript**: Linguagem de programação
 - **ESLint**: Linter para qualidade do código
 - **Prettier**: Formatador de código
-- **Page Object Model**: Padrão de design para testes
+- **Custom Commands**: Padrão para reutilização de comandos 
 
 ## 📁 Estrutura do Projeto
 
 ```
 WeMovies/
 ├── src/
-│   ├── pages/                 # Page Object Models
+│   ├── pages/                 # Page Object Models (simplificados)
 │   │   ├── BasePage.ts        # Classe base para todas as páginas
-│   │   ├── HomePage.ts        # Página de listagem de filmes
-│   │   ├── CartPage.ts        # Página do carrinho
-│   │   ├── OrderConfirmationPage.ts # Página de confirmação
 │   │   └── index.ts          # Exportações das páginas
 │   ├── utils/
-│   │   └── TestUtils.ts      # Utilitários para testes
+│   │   ├── CustomCommands.ts  # Comandos customizados para reutilização de comandos
+│   │   └── TestUtils.ts      # Utilitários mínimos para testes
 │   └── fixtures/
-│       └── testData.ts       # Dados de teste
+│       └── testData.ts       # Dados essenciais de teste
 ├── tests/
-│   ├── e2e/                  # Testes End-to-End
-│   │   ├── homepage.spec.ts  # Testes da página home
-│   │   ├── cart-features.spec.ts # Testes do carrinho
-│   │   ├── complete-purchase-flow.spec.ts # Fluxo completo
-│   │   └── smoke-tests.spec.ts # Testes de smoke
-│   ├── api/                  # Testes de API
-│   └── unit/                 # Testes unitários
+│   └── e2e/                  # Testes End-to-End
+│       └── test-wemovies.spec.ts # Único arquivo de teste com 3 cenários
 ├── test-results/             # Resultados dos testes
 ├── playwright-report/        # Relatórios HTML
 ├── playwright.config.ts      # Configuração do Playwright
@@ -88,18 +81,8 @@ npm run test:headed
 ### Comandos Específicos
 
 ```bash
-# Executar apenas testes de smoke
-npm run test:smoke
-
 # Executar apenas testes E2E
 npm run test:e2e
-
-# Executar apenas testes de API
-npm run test:api
-
-# Executar apenas testes unitários
-npm run test:unit
-```
 
 ### Comandos de Desenvolvimento
 
@@ -133,33 +116,35 @@ Os relatórios são salvos em:
 
 ## 🎭 Cenários de Teste Implementados
 
-### 1. Navegação e Listagem de Filmes
-- ✅ Carregamento da página home
-- ✅ Exibição da lista de filmes
-- ✅ Informações corretas dos filmes
-- ✅ Responsividade em diferentes resoluções
+O projeto contém **apenas um arquivo de teste** (`test-wemovies.spec.ts`) com **3 cenários principais**:
 
-### 2. Funcionalidades do Carrinho
-- ✅ Adicionar filmes ao carrinho
-- ✅ Atualização do contador
+### 1. Cenário 1: Compra com um item - Fluxo Happy Path
+- ✅ Navegação para a página home
+- ✅ Adição de um item ao carrinho
 - ✅ Navegação para o carrinho
-- ✅ Aumentar/diminuir quantidade
-- ✅ Remover itens
-- ✅ Cálculo correto do total
-- ✅ Estado vazio do carrinho
+- ✅ Finalização da compra (checkout)
+- ✅ Verificação de sucesso da compra
+- ✅ Screenshot da página final
 
-### 3. Fluxo Completo de Compra
-- ✅ Compra com um item
-- ✅ Compra com múltiplos itens
-- ✅ Confirmação de pedido
-- ✅ Informações corretas do pedido
-- ✅ Continuar comprando após confirmação
+### 2. Cenário 2: Compra com múltiplos itens
+- ✅ Navegação para a página home
+- ✅ Adição de múltiplos itens ao carrinho
+- ✅ Navegação para o carrinho
+- ✅ Finalização da compra (checkout)
+- ✅ Verificação de sucesso da compra
+- ✅ Screenshot da página final
 
-### 4. Testes de Smoke
-- ✅ Carregamento básico da aplicação
-- ✅ Navegação entre páginas
-- ✅ Funcionamento em diferentes navegadores
-- ✅ Responsividade
+### 3. Cenário 3: Adicionar e remover item do carrinho
+- ✅ Navegação para a página home
+- ✅ Adição de item ao carrinho
+- ✅ Navegação para o carrinho
+- ✅ Remoção do item do carrinho
+- ✅ Verificação de carrinho vazio
+- ✅ Verificação de estado final
+- ✅ Screenshot da página final
+
+### 🎥 Evidências em Vídeo
+Todos os cenários gravam vídeo completo da execução para evidência dos testes.
 
 ## 🔧 Configuração
 
@@ -183,25 +168,27 @@ A aplicação está hospedada em:
 
 ## 📝 Padrões e Boas Práticas
 
-### Page Object Model
-- Cada página tem sua própria classe
-- Métodos encapsulam ações específicas
-- Seletores centralizados e reutilizáveis
+### Custom Commands Pattern
+- **CustomCommands.ts**: Centraliza lógica repetitiva
+- Elimina código duplicado entre testes
+- Melhora manutenibilidade e legibilidade
+- Métodos reutilizáveis para ações comuns
 
-### Nomenclatura
-- Seletores com `data-testid`
-- Métodos descritivos em inglês
-- Comentários em português
+### Page Object Model (Simplificado)
+- **BasePage.ts**: Classe base mínima
+- Page Objects específicos removidos (não utilizados)
+- Foco na simplicidade e eficiência
 
 ### Estrutura de Testes
-- Arrange, Act, Assert
-- Testes independentes
-- Setup e teardown adequados
+- **Único arquivo**: `test-wemovies.spec.ts`
+- **3 cenários**: Cobertura minima do fluxo
+- **Custom Commands**: Reutilização de código
+- **Evidências**: Screenshots e vídeos automáticos
 
 ### Dados de Teste
-- Fixtures centralizadas
-- Dados reutilizáveis
-- Configurações por ambiente
+- **testData.ts**: Dados essenciais apenas
+- Configurações mínimas necessárias
+- URL base e mensagens esperadas
 
 ## 🚨 Troubleshooting
 
@@ -225,14 +212,6 @@ A aplicação está hospedada em:
    npm run type-check
    ```
 
-## 📈 Próximos Passos
-
-- [ ] Implementar testes de API
-- [ ] Adicionar testes de performance
-- [ ] Implementar CI/CD
-- [ ] Adicionar testes de acessibilidade
-- [ ] Implementar testes de segurança
-
 ## 🤝 Contribuição
 
 1. Fork o projeto
@@ -247,8 +226,9 @@ Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalh
 
 ## 👥 Equipe
 
-Desenvolvido pela equipe de QA do WeMovies.
+Desenvolvido com foco em validação do WeMovies.
 
 ---
+
 
 **Nota**: Este projeto foi desenvolvido como parte de um desafio de automação de testes, implementando as melhores práticas de qualidade de software e automação E2E.
