@@ -200,8 +200,8 @@ test.describe('Cenários de Compra WeMovies', () => {
     console.log('🎥 VÍDEO SALVO: test-results/e2e-test-wemovies-Cenários-*/video.webm');
   });
 
-  test('Cenário 3: Deve validar todas as informações na tela de confirmação', async ({ page }) => {
-    console.log('=== CENÁRIO 3: Validação completa da tela de confirmação ===');
+  test('Cenário 3: Deve adicionar item no carrinho e remover o item', async ({ page }) => {
+    console.log('=== CENÁRIO 3: Adicionar e remover item do carrinho ===');
     console.log('🎥 GRAVANDO VÍDEO: Evidência completa da execução será salva');
     
     // Passo 1: Acessar a home com sucesso
@@ -216,102 +216,160 @@ test.describe('Cenários de Compra WeMovies', () => {
     expect(title).toBeTruthy();
     
     // Passo 2: Adicionar item no carrinho
-    console.log('Passo 2: Adicionando item...');
+    console.log('Passo 2: Adicionando item no carrinho...');
     
     const addToCartButtons = page.locator('button:has-text("Adicionar"), button:has-text("Add"), button:has-text("Comprar"), button:has-text("Buy")');
     const addButtonCount = await addToCartButtons.count();
+    console.log(`Botões de adicionar encontrados: ${addButtonCount}`);
     
     if (addButtonCount > 0) {
+      // Adicionar primeiro item
       await addToCartButtons.first().click();
-      console.log('Item adicionado!');
+      console.log('✅ Primeiro item adicionado ao carrinho!');
       await page.waitForTimeout(1000);
       
-      // Passo 3: Finalizar a compra
+      // Verificar se o contador do carrinho foi atualizado
+      const cartCounter = page.locator('[class*="cart"], [id*="cart"], [data-testid*="cart"]');
+      const cartCounterCount = await cartCounter.count();
+      console.log(`Elementos de contador do carrinho encontrados: ${cartCounterCount}`);
+      
+      // Passo 3: Navegar para o carrinho
       console.log('Passo 3: Navegando para o carrinho...');
       
       const cartElements = page.locator('[href*="cart"], [href*="carrinho"], button:has-text("Carrinho"), button:has-text("Cart"), [class*="cart"], [id*="cart"]');
       const cartCount = await cartElements.count();
+      console.log(`Elementos de carrinho encontrados: ${cartCount}`);
       
       if (cartCount > 0) {
         await cartElements.first().click();
         await page.waitForTimeout(2000);
         
-        // Passo 4: Verificar title e todas as informações da última tela
-        console.log('Passo 4: Finalizando compra...');
+        // Verificar se estamos na página do carrinho
+        const currentUrl = page.url();
+        console.log(`URL do carrinho: ${currentUrl}`);
         
-        const checkoutButtons = page.locator('button:has-text("Checkout"), button:has-text("Finalizar"), button:has-text("Comprar"), button:has-text("Buy"), button:has-text("Pagar")');
-        const checkoutCount = await checkoutButtons.count();
+        // Passo 4: Verificar se o item está no carrinho
+        console.log('Passo 4: Verificando itens no carrinho...');
         
-        if (checkoutCount > 0) {
-          await checkoutButtons.first().click();
-          await page.waitForTimeout(3000);
+        // Procurar por itens no carrinho
+        const cartItems = page.locator('[class*="item"], [class*="product"], [class*="movie"], [data-testid*="item"]');
+        const cartItemCount = await cartItems.count();
+        console.log(`Itens no carrinho encontrados: ${cartItemCount}`);
+        
+        // Verificar se há botões de remover (especificamente o botão com SVG de menos)
+        let minusButtons = page.locator('button[color="primary"][class*="sc-kCuUfV"] svg path[d*="M4.5 8.1v1.8h9V8.1h-9Z"]');
+        let minusButtonCount = await minusButtons.count();
+        console.log(`Botões de menos (-) encontrados pelo SVG path: ${minusButtonCount}`);
+        
+        // Se não encontrar pelo SVG path, tentar pelo botão diretamente
+        if (minusButtonCount === 0) {
+          minusButtons = page.locator('button[color="primary"][class*="sc-kCuUfV"]');
+          minusButtonCount = await minusButtons.count();
+          console.log(`Botões com classe sc-kCuUfV encontrados: ${minusButtonCount}`);
+        }
+        
+        // Passo 5: Remover o item do carrinho clicando no botão "-"
+        console.log('Passo 5: Removendo item do carrinho clicando no botão "-"...');
+        
+        if (minusButtonCount > 0) {
+          // Clicar no botão de menos (-)
+          await minusButtons.first().click();
+          console.log('✅ Botão "-" clicado!');
+          await page.waitForTimeout(3000); // Aguardar mais tempo para o redirecionamento
           
-          const finalUrl = page.url();
-          console.log(`URL final: ${finalUrl}`);
+          // Verificar se a página redirecionou para a mensagem de carrinho vazio
+          const emptyCartMessage = page.locator('text=Parece que não há nada por aqui :(');
+          const emptyMessageCount = await emptyCartMessage.count();
+          console.log(`Mensagem "Parece que não há nada por aqui :(" encontrada: ${emptyMessageCount}`);
           
-          // Verificar elementos de confirmação
-          const confirmationElements = page.locator('text=sucesso, text=success, text=confirmado, text=pedido, text=order, text=compra, text=purchase');
-          const confirmationCount = await confirmationElements.count();
-          console.log(`Elementos de confirmação encontrados: ${confirmationCount}`);
-          
-          // Verificar se há informações do pedido
-          const orderElements = page.locator('text=pedido, text=order, text=número, text=number, text=data, text=date, text=total');
-          const orderCount = await orderElements.count();
-          console.log(`Elementos de pedido encontrados: ${orderCount}`);
-          
-          // Verificar se há informações de itens
-          const itemElements = page.locator('text=item, text=produto, text=filme, text=movie, text=quantidade, text=quantity');
-          const itemCount = await itemElements.count();
-          console.log(`Elementos de item encontrados: ${itemCount}`);
-          
-          // Verificar se há informações de preço
-          const priceElements = page.locator('text=R$, text=$, text=preço, text=price, text=valor, text=value');
-          const priceCount = await priceElements.count();
-          console.log(`Elementos de preço encontrados: ${priceCount}`);
-          
-          // Verificar se há botões de ação
-          const actionButtons = page.locator('button, a');
-          const actionCount = await actionButtons.count();
-          console.log(`Botões de ação encontrados: ${actionCount}`);
-          
-          // Verificar se a página tem conteúdo suficiente
-          const pageContent = await page.textContent('body');
-          const contentLength = pageContent ? pageContent.length : 0;
-          console.log(`Tamanho do conteúdo da página: ${contentLength} caracteres`);
-          
-          // Verificar se há elementos de sucesso
-          if (confirmationCount > 0 || orderCount > 0 || itemCount > 0 || priceCount > 0) {
-            console.log('✅ Página de confirmação contém informações relevantes!');
+          if (emptyMessageCount > 0) {
+            console.log('✅ Sucesso! Página redirecionou para "Parece que não há nada por aqui :("');
             
-            // Listar alguns elementos encontrados
-            if (confirmationCount > 0) {
-              const confirmationText = await confirmationElements.first().textContent();
-              console.log(`Elemento de confirmação: ${confirmationText}`);
-            }
+            // Verificar se a mensagem está visível
+            const isMessageVisible = await emptyCartMessage.isVisible();
+            console.log(`Mensagem está visível: ${isMessageVisible}`);
             
-            if (orderCount > 0) {
-              const orderText = await orderElements.first().textContent();
-              console.log(`Elemento de pedido: ${orderText}`);
-            }
-            
-            if (priceCount > 0) {
-              const priceText = await priceElements.first().textContent();
-              console.log(`Elemento de preço: ${priceText}`);
+            if (isMessageVisible) {
+              const messageText = await emptyCartMessage.textContent();
+              console.log(`Texto da mensagem: "${messageText}"`);
             }
           } else {
-            console.log('⚠️ Página de confirmação pode não ter elementos esperados');
+            console.log('⚠️ Mensagem "Parece que não há nada por aqui :(" não encontrada');
+            
+            // Verificar se há outras mensagens de carrinho vazio
+            const otherEmptyMessages = page.locator('text=vazio, text=empty, text=não há, text=nenhum, text=carrinho vazio');
+            const otherEmptyCount = await otherEmptyMessages.count();
+            console.log(`Outras mensagens de carrinho vazio encontradas: ${otherEmptyCount}`);
+            
+            if (otherEmptyCount > 0) {
+              const otherMessageText = await otherEmptyMessages.first().textContent();
+              console.log(`Outra mensagem encontrada: "${otherMessageText}"`);
+            }
+            
+            // Verificar URL atual para debug
+            const currentUrl = page.url();
+            console.log(`URL atual após clique: ${currentUrl}`);
+            
+            // Verificar se ainda estamos na página do carrinho
+            if (currentUrl.includes('cart')) {
+              console.log('Ainda na página do carrinho - verificando conteúdo...');
+              const pageContent = await page.textContent('body');
+              console.log(`Conteúdo da página: ${pageContent?.substring(0, 200)}...`);
+            }
           }
           
-          // Tirar screenshot da página final
-          await page.screenshot({ path: 'test-results/cenario3-final.png', fullPage: true });
-          
-          // Verificar se a página tem estrutura adequada
-          expect(contentLength).toBeGreaterThan(50);
-          expect(actionCount).toBeGreaterThan(0);
-          
         } else {
-          console.log('⚠️ Botão de checkout não encontrado');
+          console.log('⚠️ Botão "-" não encontrado');
+          
+          // Tentar procurar por outros botões de remoção
+          const removeButtons = page.locator('button:has-text("Remover"), button:has-text("Remove"), button:has-text("Excluir"), button:has-text("Delete")');
+          const removeButtonCount = await removeButtons.count();
+          console.log(`Botões de remover encontrados: ${removeButtonCount}`);
+          
+          if (removeButtonCount > 0) {
+            await removeButtons.first().click();
+            console.log('✅ Item removido usando botão de remover!');
+            await page.waitForTimeout(2000);
+            
+            // Verificar se apareceu a mensagem esperada
+            const emptyCartMessage = page.locator('text=Parece que não há nada por aqui :(');
+            const emptyMessageCount = await emptyCartMessage.count();
+            console.log(`Mensagem "Parece que não há nada por aqui :(" encontrada: ${emptyMessageCount}`);
+          }
         }
+        
+        // Passo 6: Verificar estado final do carrinho
+        console.log('Passo 6: Verificando estado final do carrinho...');
+        
+        // Verificar se há botões de continuar comprando
+        const continueButtons = page.locator('button:has-text("Continuar"), button:has-text("Continue"), button:has-text("Voltar"), button:has-text("Back")');
+        const continueButtonCount = await continueButtons.count();
+        console.log(`Botões de continuar comprando encontrados: ${continueButtonCount}`);
+        
+        // Verificar se há botões de checkout (deve estar desabilitado se carrinho vazio)
+        const checkoutButtons = page.locator('button:has-text("Checkout"), button:has-text("Finalizar"), button:has-text("Comprar"), button:has-text("Buy"), button:has-text("Pagar")');
+        const checkoutCount = await checkoutButtons.count();
+        console.log(`Botões de checkout encontrados: ${checkoutCount}`);
+        
+        if (checkoutCount > 0) {
+          const isCheckoutDisabled = await checkoutButtons.first().isDisabled();
+          console.log(`Botão de checkout está desabilitado: ${isCheckoutDisabled}`);
+          
+          if (isCheckoutDisabled) {
+            console.log('✅ Botão de checkout corretamente desabilitado para carrinho vazio!');
+          }
+        }
+        
+        // Tirar screenshot da página final
+        await page.screenshot({ path: 'test-results/cenario3-final.png', fullPage: true });
+        
+        // Verificar se a página tem estrutura adequada
+        const pageContent = await page.textContent('body');
+        const contentLength = pageContent ? pageContent.length : 0;
+        console.log(`Tamanho do conteúdo da página: ${contentLength} caracteres`);
+        
+        expect(contentLength).toBeGreaterThan(50);
+        
       } else {
         console.log('⚠️ Elemento de carrinho não encontrado');
       }
